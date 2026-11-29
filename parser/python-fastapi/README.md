@@ -8,7 +8,7 @@ qaechi-parser runs in the same process; there is no second service to deploy.
 ```toml
 # pyproject.toml
 dependencies = [
-  "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7",
+  "qaechi-parser[parse]>=2.0,<3",
   "fastapi>=0.110,<1",
   "uvicorn[standard]>=0.29,<1",
   "python-multipart>=0.0.9",

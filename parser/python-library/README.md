@@ -9,20 +9,20 @@ Best for scripts, notebooks, batch jobs and Python back ends.
 # pyproject.toml
 [project]
 dependencies = [
-  "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7",
+  "qaechi-parser[parse]>=2.0,<3",
 ]
 ```
 
 Other tools:
 
 ```bash
-pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
-poetry add "git+https://github.com/qaechi/qaechi-parser.git#qaechi-parser-v1.2.7" -E parse
-uv add "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+pip install "qaechi-parser[parse]"
+poetry add "qaechi-parser[parse]"
+uv add "qaechi-parser[parse]"
 ```
 
 Extras: `parse` (PDF, PPTX, XLSX loaders), `llm` (LLM route), `all` (both).
-Always pin a release tag; `main` can change.
+Pin a version range (`>=2.0,<3`); the major version changes only on breaking changes.
 
 ## 2. Use it
 

@@ -12,7 +12,7 @@ Your app depends on the **service**, not on an npm package:
 # docker-compose.yml (next to your app)
 services:
   qaechi-parser:
-    build: https://github.com/qaechi/qaechi-parser.git#qaechi-parser-v1.2.7
+    build: https://github.com/qaechi/qaechi-parser.git#qaechi-parser-v2.0.0
     environment:
       QAECHI_INTERNAL_TOKEN: ${QAECHI_INTERNAL_TOKEN}
       QAECHI_SOURCE_DIR: /data

@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       ref: ${{ steps.pick.outputs.ref }}
+      version: ${{ steps.pick.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - id: pick
@@ -31,6 +32,7 @@ jobs:
           fi
           echo "qaechi-parser ref: $ref"
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "version=${ref#qaechi-parser-v}" >> "$GITHUB_OUTPUT"
 
   python:
     needs: versions
@@ -48,8 +50,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[test]"
-      - name: Use the qaechi-parser ref under test
-        run: pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@${{ needs.versions.outputs.ref }}"
+      - name: Use the qaechi-parser version under test (from PyPI)
+        run: pip install "qaechi-parser[parse]==${{ needs.versions.outputs.version }}"
       - run: pytest -q
 
   service:
