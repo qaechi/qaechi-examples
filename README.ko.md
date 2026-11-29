@@ -23,11 +23,11 @@ TypeScript, Java 애플리케이션에서 사용하는 실행 가능한 샘플 �
 
 | 언어 | 선언하는 것 | 위치 |
 |---|---|---|
-| Python | `qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7` | `pyproject.toml` / `requirements.txt` |
+| Python | `qaechi-parser[parse]>=2.0,<3` ([PyPI](https://pypi.org/project/qaechi-parser/)) | `pyproject.toml` / `requirements.txt` |
 | Node.js / TypeScript | qaechi-parser **서비스**(compose) + HTTP 클라이언트 | `docker-compose.yml` |
 | Java | qaechi-parser **서비스**(compose) + `spring-boot-starter-webmvc` | `docker-compose.yml`, `pom.xml` |
 
-반드시 릴리스 태그(`qaechi-parser-v1.2.7`)로 고정하세요. 모든 샘플은 [`versions.env`](versions.env)의
+버전 범위(`>=2.0,<3`)로 고정하세요. 모든 샘플은 [`versions.env`](versions.env)의
 버전으로 테스트됩니다.
 
 ## qaechi-parser 서비스 실행
@@ -43,7 +43,7 @@ curl http://127.0.0.1:3100/health
 Docker 없이 (Python 3.11 이상):
 
 ```bash
-pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+pip install "qaechi-parser[parse,server]"
 QAECHI_INTERNAL_TOKEN=dev-local-token QAECHI_SOURCE_DIR=shared/documents qaechi-parser serve
 ```
 

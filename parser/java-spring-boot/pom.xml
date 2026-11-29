@@ -20,7 +20,7 @@
   <properties>
     <java.version>21</java.version>
     <!-- The qaechi-parser service version this sample is tested against (see versions.env). -->
-    <qaechi-parser.version>1.2.7</qaechi-parser.version>
+    <qaechi-parser.version>2.0.0</qaechi-parser.version>
   </properties>
 
   <dependencies>

@@ -23,11 +23,11 @@ languages run it as a service (a container) and call its HTTP API. Both return t
 
 | Language | What you declare | Where |
 |---|---|---|
-| Python | `qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7` | `pyproject.toml` / `requirements.txt` |
+| Python | `qaechi-parser[parse]>=2.0,<3` ([PyPI](https://pypi.org/project/qaechi-parser/)) | `pyproject.toml` / `requirements.txt` |
 | Node.js / TypeScript | The qaechi-parser **service** (compose) + your HTTP client | `docker-compose.yml` |
 | Java | The qaechi-parser **service** (compose) + `spring-boot-starter-webmvc` | `docker-compose.yml`, `pom.xml` |
 
-Pin the release tag (`qaechi-parser-v1.2.7`). Every sample here is tested against the versions
+Pin a version range (`>=2.0,<3`). Every sample here is tested against the versions
 in [`versions.env`](versions.env).
 
 ## Run the qaechi-parser service
@@ -43,7 +43,7 @@ curl http://127.0.0.1:3100/health
 Without Docker (Python 3.11+):
 
 ```bash
-pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7"
+pip install "qaechi-parser[parse,server]"
 QAECHI_INTERNAL_TOKEN=dev-local-token QAECHI_SOURCE_DIR=shared/documents qaechi-parser serve
 ```
 
