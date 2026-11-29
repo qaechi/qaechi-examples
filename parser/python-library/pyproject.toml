@@ -1,0 +1,15 @@
+[project]
+name = "qaechi-example-python-library"
+version = "0.1.0"
+description = "Call qaechi-parser in-process from a Python application."
+requires-python = ">=3.11"
+dependencies = [
+  # Installed from the qaechi release tag.
+  "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["."]

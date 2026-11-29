@@ -1,0 +1,11 @@
+server:
+  port: ${PORT:8080}
+  address: 127.0.0.1
+
+qaechi:
+  parser:
+    base-url: ${QAECHI_PARSER_URL:http://127.0.0.1:3100}
+    token: ${QAECHI_INTERNAL_TOKEN:}
+    request-timeout: 30s
+    poll-interval: 500ms
+    job-timeout: 10m

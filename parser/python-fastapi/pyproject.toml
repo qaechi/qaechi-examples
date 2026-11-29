@@ -1,0 +1,14 @@
+[project]
+name = "qaechi-example-python-fastapi"
+version = "0.1.0"
+description = "A FastAPI web app that accepts an upload and returns qaechi-parser's evidence."
+requires-python = ">=3.11"
+dependencies = [
+  "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@qaechi-parser-v1.2.7",
+  "fastapi>=0.110,<1",
+  "uvicorn[standard]>=0.29,<1",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "httpx>=0.27,<1"]

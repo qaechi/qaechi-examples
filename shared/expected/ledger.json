@@ -1,0 +1,11 @@
+{
+  "document": "ledger.csv",
+  "docType": "ledger",
+  "route": "parser",
+  "lines": [
+    { "label": "Design work", "value": 1200000, "quote": "Design work | 1 | 1,200,000" },
+    { "label": "Hosting", "value": 30000, "quote": "Hosting | 12 | 30000" },
+    { "label": "Refund", "value": -5000, "quote": "Refund | 1 | (5000)" }
+  ],
+  "total": { "value": 1225000, "quote": "Total |  | 1225000" }
+}

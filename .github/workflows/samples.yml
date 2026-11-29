@@ -1,0 +1,89 @@
+# Every sample runs on every PR against the versions pinned in versions.env,
+# and every night against the latest qaechi-parser release (to catch breaking changes early).
+name: Samples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.pick.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIGHTLY: ${{ github.event_name == 'schedule' }}
+        run: |
+          ref=$(grep '^QAECHI_PARSER_REF=' versions.env | cut -d= -f2)
+          if [ "$NIGHTLY" = "true" ]; then
+            ref=$(gh release view -R qaechi/qaechi-parser --json tagName -q .tagName)
+          fi
+          echo "qaechi-parser ref: $ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+  python:
+    needs: versions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [python-library, python-fastapi]
+    defaults:
+      run:
+        working-directory: parser/${{ matrix.sample }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]"
+      - name: Use the qaechi-parser ref under test
+        run: pip install "qaechi-parser[parse] @ git+https://github.com/qaechi/qaechi-parser@${{ needs.versions.outputs.ref }}"
+      - run: pytest -q
+
+  service:
+    needs: versions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [node-express, typescript-node, java-spring-boot]
+    env:
+      QAECHI_INTERNAL_TOKEN: dev-local-token
+      QAECHI_PARSER_REF: ${{ needs.versions.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the qaechi-parser service
+        run: docker compose --env-file versions.env -f compose/docker-compose.yml up -d --build --wait
+      - if: matrix.sample != 'java-spring-boot'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - if: matrix.sample != 'java-spring-boot'
+        working-directory: parser/${{ matrix.sample }}
+        run: |
+          npm ci
+          npm test
+      - if: matrix.sample == 'java-spring-boot'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - if: matrix.sample == 'java-spring-boot'
+        working-directory: parser/java-spring-boot
+        run: mvn -B -ntp verify
+      - name: Service logs
+        if: failure()
+        run: docker compose -f compose/docker-compose.yml logs

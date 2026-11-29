@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: npm
+    directories: [/parser/node-express, /parser/typescript-node]
+    schedule: { interval: monthly }
+  - package-ecosystem: maven
+    directory: /parser/java-spring-boot
+    schedule: { interval: monthly }
+  - package-ecosystem: pip
+    directories: [/parser/python-library, /parser/python-fastapi]
+    schedule: { interval: monthly }

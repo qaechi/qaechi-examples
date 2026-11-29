@@ -1,0 +1,36 @@
+# qaechi-parser as a service for the Node.js, TypeScript and Java samples.
+#
+#   docker compose --env-file versions.env -f compose/docker-compose.yml up -d --build --wait
+#
+# The image is built from the tagged qaechi-parser source until an official image is
+# published. Later modules (qaechi-parser-batch, qaechi-security) join as profiles:
+#   docker compose ... --profile batch up
+name: qaechi-examples
+
+services:
+  qaechi-parser:
+    build:
+      context: https://github.com/qaechi/qaechi-parser.git#${QAECHI_PARSER_REF:?set it in versions.env}
+    image: qaechi-parser:${QAECHI_PARSER_VERSION:?set it in versions.env}
+    environment:
+      QAECHI_INTERNAL_TOKEN: ${QAECHI_INTERNAL_TOKEN:-dev-local-token}
+      QAECHI_SOURCE_DIR: /data
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      QAECHI_LLM_MODEL: ${QAECHI_LLM_MODEL:-}
+    volumes:
+      # Documents the service may read. Jobs name files relative to this folder.
+      - ../shared/documents:/data:ro
+    ports:
+      # Loopback only: the service trusts anyone who holds the token.
+      - "127.0.0.1:3100:3100"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3100/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # qaechi-parser-batch:   # future module
+  #   profiles: [batch]
+  # qaechi-security:       # future module
+  #   profiles: [security]
