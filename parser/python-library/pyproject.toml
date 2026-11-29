@@ -13,3 +13,7 @@ test = ["pytest>=8"]
 
 [tool.pytest.ini_options]
 testpaths = ["."]
+
+# One module, not a package: tell setuptools so `pip install -e .` works.
+[tool.setuptools]
+py-modules = ["main"]
