@@ -12,3 +12,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8", "httpx>=0.27,<1"]
+
+# One module, not a package: tell setuptools so `pip install -e .` works.
+[tool.setuptools]
+py-modules = ["app"]

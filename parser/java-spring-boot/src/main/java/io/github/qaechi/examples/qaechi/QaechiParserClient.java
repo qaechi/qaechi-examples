@@ -27,7 +27,12 @@ public class QaechiParserClient {
             throw new IllegalStateException("qaechi.parser.token (QAECHI_INTERNAL_TOKEN) is not set");
         }
         this.props = props;
-        HttpClient jdk = HttpClient.newBuilder().connectTimeout(props.requestTimeout()).build();
+        // HTTP/1.1: the JDK client otherwise asks plain-http servers to upgrade to HTTP/2 (h2c),
+        // which uvicorn rejects, and the request body never arrives.
+        HttpClient jdk = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(props.requestTimeout())
+                .build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdk);
         factory.setReadTimeout(props.requestTimeout());
         this.http = RestClient.builder()
