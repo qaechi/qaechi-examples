@@ -74,7 +74,7 @@ QAECHI_INTERNAL_TOKEN=dev-local-token QAECHI_SOURCE_DIR=shared/documents qaechi-
 
 ```text
 qaechi-examples/
-├─ versions.env            # 모든 샘플이 테스트하는 Qaechi 모듈 버전
+├─ versions.env            # 모든 샘플이 테스트하는 qaechi 모듈 버전
 ├─ compose/                # qaechi-parser 서비스 (이후 모듈은 profile로 추가)
 ├─ shared/documents/       # 샘플 입력 문서
 ├─ shared/expected/        # 기대 결과. 모든 샘플 테스트가 사용

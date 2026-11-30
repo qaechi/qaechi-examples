@@ -74,7 +74,7 @@ local options: [Choosing an LLM](https://qaechi.github.io/qaechi-parser/latest/m
 
 ```text
 qaechi-examples/
-├─ versions.env            # Qaechi module versions every sample is tested against
+├─ versions.env            # qaechi module versions every sample is tested against
 ├─ compose/                # qaechi-parser service (future modules join as profiles)
 ├─ shared/documents/       # sample inputs
 ├─ shared/expected/        # expected results, used by every sample's test
