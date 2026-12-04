@@ -4,7 +4,7 @@
 TypeScript, Java 애플리케이션에서 사용하는 실행 가능한 샘플 모음입니다. 하나를 골라 내 프로젝트에
 복사한 뒤 문서와 필드만 바꾸면 됩니다.
 
-[English](README.md) | [qaechi-parser 문서](https://qaechi.github.io/qaechi-parser/latest/ko/)
+[English](README.md) | [qaechi 웹사이트](https://qaechi.github.io/ko/) | [qaechi-parser 문서](https://qaechi.github.io/qaechi-parser/latest/ko/)
 
 ## 샘플 고르기
 
