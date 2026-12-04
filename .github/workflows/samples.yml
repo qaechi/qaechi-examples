@@ -1,5 +1,6 @@
 # Every sample runs on every PR against the versions pinned in versions.env,
-# and every night against the latest qaechi-parser release (to catch breaking changes early).
+# and every night against the latest releases (to catch breaking changes early): qaechi-parser for
+# the parser samples, qaechi-stack main for the batch samples.
 name: Samples
 
 on:
@@ -89,3 +90,72 @@ jobs:
       - name: Service logs
         if: failure()
         run: docker compose -f compose/docker-compose.yml logs
+
+  airflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NIGHTLY: ${{ github.event_name == 'schedule' }}
+      QAECHI_INTERNAL_TOKEN: ci-token
+      AIRFLOW: docker compose --env-file versions.env -f batch/airflow/docker-compose.yml
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pick the qaechi-stack ref
+        id: stack
+        run: |
+          ref=$(grep '^QAECHI_STACK_REF=' versions.env | cut -d= -f2)
+          if [ "$NIGHTLY" = "true" ]; then ref=main; fi
+          echo "qaechi-stack ref: $ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: qaechi/qaechi-stack
+          ref: ${{ steps.stack.outputs.ref }}
+          path: stack
+      - name: The client matches the coordinator
+        run: |
+          stack=$(grep '^QAECHI_BATCH_VERSION=' stack/versions.env | cut -d= -f2)
+          ours=$(grep '^QAECHI_BATCH_VERSION=' versions.env | cut -d= -f2)
+          req=$(sed -n 's/^qaechi-batch==//p' batch/airflow/requirements.txt)
+          echo "qaechi-stack: $stack, versions.env: $ours, requirements.txt: $req"
+          [ "$ours" = "$req" ]
+          if [ "$stack" != "$ours" ]; then
+            # Nightly runs qaechi-stack main, which may already run a newer coordinator.
+            if [ "$NIGHTLY" = "true" ]; then echo "::warning::qaechi-stack main runs qaechi-batch $stack"; else exit 1; fi
+          fi
+      - name: Start the qaechi-stack Scale stack
+        working-directory: stack
+        run: |
+          {
+            echo "QAECHI_INTERNAL_TOKEN=$QAECHI_INTERNAL_TOKEN"
+            echo "GRAFANA_ADMIN_PASSWORD=ci-$RANDOM$RANDOM"
+            echo "POSTGRES_PASSWORD=ci-$RANDOM$RANDOM"
+          } > .env
+          docker compose --env-file versions.env --env-file .env -f stacks/scale/docker-compose.yml up -d --build --wait
+      - name: Build Airflow and check that the DAGs load
+        run: |
+          $AIRFLOW build
+          $AIRFLOW run --rm airflow bash -c \
+            'airflow db migrate > /dev/null && airflow dags list-import-errors --local && airflow dags list'
+      - name: A run within its failThreshold passes
+        run: |
+          # stack/manifests/smoke.jsonl: 5 ledgers and 1 missing file, so 16.7% fail.
+          conf=$(jq -nc --arg id "airflow-ok-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            '{manifest: "/manifests/smoke.jsonl", doc_type: "ledger", fail_threshold: 0.2, run_id: $id}')
+          $AIRFLOW run --rm airflow airflow dags test qaechi_backfill -c "$conf" 2>&1 | tee /tmp/ok.log
+          grep -q "source_not_found" /tmp/ok.log
+      - name: A run over its failThreshold fails the task
+        run: |
+          conf=$(jq -nc --arg id "airflow-fail-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            '{manifest: "/manifests/smoke.jsonl", doc_type: "ledger", run_id: $id}')
+          if $AIRFLOW run --rm airflow airflow dags test qaechi_backfill -c "$conf" > /tmp/fail.log 2>&1; then
+            cat /tmp/fail.log
+            echo "::error::the DAG run passed, want it failed (16.7% failed, failThreshold 2%)"
+            exit 1
+          fi
+          cat /tmp/fail.log
+          grep -q "completed_with_failures" /tmp/fail.log
+      - name: Coordinator logs
+        if: failure()
+        working-directory: stack
+        run: docker compose --env-file versions.env --env-file .env -f stacks/scale/docker-compose.yml logs --tail=100 batch

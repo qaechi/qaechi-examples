@@ -1,0 +1,44 @@
+# Airflow next to the qaechi-stack Scale stack, calling its qaechi-batch coordinator.
+#
+#   docker compose --env-file ../../versions.env -f docker-compose.yml up -d --build --wait
+#
+# Start the Scale stack first (it creates the qaechi-scale_default network). QAECHI_INTERNAL_TOKEN
+# must be the stack's token: set it in this shell or in a .env file next to this file.
+name: qaechi-examples-airflow
+
+services:
+  airflow:
+    build:
+      context: .
+      args:
+        AIRFLOW_VERSION: ${AIRFLOW_VERSION:?set it in versions.env}
+    image: qaechi-examples/airflow:${AIRFLOW_VERSION}
+    # Every Airflow component in one container (API server, scheduler, DAG processor, triggerer)
+    # with SQLite: for trying the DAGs, not for production.
+    command: airflow standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/db/airflow.db
+      # The connection the operator uses: the coordinator on the stack's network.
+      AIRFLOW_CONN_QAECHI_BATCH: '{"conn_type": "http", "host": "batch", "port": 3200, "password": "${QAECHI_INTERNAL_TOKEN:?the Scale stack token}"}'
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - airflow-db:/opt/airflow/db
+    ports:
+      # Loopback only. The admin password is in the log: docker compose ... logs airflow | grep -i password
+      - "127.0.0.1:8080:8080"
+    networks: [stack]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v2/monitor/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  airflow-db:
+
+networks:
+  stack:
+    name: qaechi-scale_default
+    external: true
