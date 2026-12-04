@@ -1,0 +1,4 @@
+# The qaechi-batch client only (BatchClient: httpx and pydantic). The coordinator runs in qaechi-stack.
+qaechi-batch==0.2.0
+# TimeDeltaTrigger, for deferrable waiting.
+apache-airflow-providers-standard==1.22.0

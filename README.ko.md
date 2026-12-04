@@ -19,6 +19,12 @@ TypeScript, Java 애플리케이션에서 사용하는 실행 가능한 샘플 �
 **왜 두 가지 방식인가요?** qaechi-parser는 Python으로 작성되어 있습니다. Python 앱은 바로 import하고,
 다른 언어의 앱은 qaechi-parser를 서비스(컨테이너)로 띄워 HTTP API를 호출합니다. 결과 JSON은 같습니다.
 
+### 아카이브 전체를 일정에 맞춰
+
+| 스케줄러 | 하는 일 | 샘플 |
+|---|---|---|
+| Apache Airflow 3 | qaechi-stack Scale 스택에서 **qaechi-batch** 실행을 시작하고, 워커 슬롯을 잡지 않고 기다렸다가, 실패 비율이 `failThreshold`를 넘으면 태스크를 실패시킴 | [batch/airflow](batch/airflow) |
+
 ## 언어별 의존성 선언
 
 | 언어 | 선언하는 것 | 위치 |
@@ -28,7 +34,9 @@ TypeScript, Java 애플리케이션에서 사용하는 실행 가능한 샘플 �
 | Java | qaechi-parser **서비스**(compose) + `spring-boot-starter-webmvc` | `docker-compose.yml`, `pom.xml` |
 
 버전 범위(`>=2.0,<3`)로 고정하세요. 모든 샘플은 [`versions.env`](versions.env)의
-버전으로 테스트됩니다.
+버전으로 테스트됩니다. 배치 샘플은 `qaechi-batch` 클라이언트만 설치하고,
+[qaechi-stack](https://github.com/qaechi/qaechi-stack) 릴리스(`QAECHI_STACK_REF`)의
+코디네이터를 호출합니다.
 
 ## qaechi-parser 서비스 실행
 
@@ -79,7 +87,7 @@ qaechi-examples/
 ├─ shared/documents/       # 샘플 입력 문서
 ├─ shared/expected/        # 기대 결과. 모든 샘플 테스트가 사용
 ├─ parser/<언어>-<프레임워크>/
-├─ parser-batch/           # 예정: qaechi-parser-batch 샘플
+├─ batch/airflow/          # qaechi-stack Scale 스택의 qaechi-batch를 실행하는 Airflow DAG
 ├─ security/               # 예정: qaechi-security 샘플
 └─ recipes/                # 예정: 여러 모듈 조합
 ```

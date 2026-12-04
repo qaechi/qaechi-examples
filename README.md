@@ -19,6 +19,12 @@ the document and the fields.
 **Why two ways?** qaechi-parser is written in Python. Python apps import it. Apps in other
 languages run it as a service (a container) and call its HTTP API. Both return the same JSON.
 
+### Whole archives on a schedule
+
+| Your scheduler | What it does | Sample |
+|---|---|---|
+| Apache Airflow 3 | Starts a **qaechi-batch** run on the qaechi-stack Scale stack, waits without holding a worker slot, fails the task over the run's `failThreshold` | [batch/airflow](batch/airflow) |
+
 ## The dependency, by language
 
 | Language | What you declare | Where |
@@ -27,7 +33,9 @@ languages run it as a service (a container) and call its HTTP API. Both return t
 | Node.js / TypeScript | The qaechi-parser **service** (compose) + your HTTP client | `docker-compose.yml` |
 | Java | The qaechi-parser **service** (compose) + `spring-boot-starter-webmvc` | `docker-compose.yml`, `pom.xml` |
 
-Pin a version range (`>=2.0,<3`). Every sample here is tested against the versions
+Pin a version range (`>=2.0,<3`). The batch samples install only the `qaechi-batch` client
+and call the coordinator of a [qaechi-stack](https://github.com/qaechi/qaechi-stack) release
+(`QAECHI_STACK_REF`). Every sample here is tested against the versions
 in [`versions.env`](versions.env).
 
 ## Run the qaechi-parser service
@@ -79,7 +87,7 @@ qaechi-examples/
 ├─ shared/documents/       # sample inputs
 ├─ shared/expected/        # expected results, used by every sample's test
 ├─ parser/<lang>-<framework>/
-├─ parser-batch/           # planned: qaechi-parser-batch samples
+├─ batch/airflow/          # Airflow DAGs that run qaechi-batch on the qaechi-stack Scale stack
 ├─ security/               # planned: qaechi-security samples
 └─ recipes/                # planned: several modules together
 ```
