@@ -195,8 +195,13 @@ jobs:
       - name: Build Airflow and check that the DAGs load
         run: |
           $AIRFLOW build
+          # Fails on any import error (list-import-errors itself exits 0); --local reads the files,
+          # since no DAG processor has filled the database yet.
           $AIRFLOW run --rm airflow bash -c \
-            'airflow db migrate > /dev/null && airflow dags list-import-errors --local && airflow dags list'
+            'airflow db migrate > /dev/null &&
+             airflow dags list-import-errors --local -o json | tee /tmp/errors.json &&
+             [ "$(tail -n 1 /tmp/errors.json)" = "[]" ] &&
+             airflow dags list --local'
       - name: A run within its failThreshold passes
         run: |
           # stack/manifests/smoke.jsonl: 5 ledgers and 1 missing file, so 16.7% fail.

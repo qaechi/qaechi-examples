@@ -1,4 +1,5 @@
 # The qaechi-batch client only (BatchClient: httpx and pydantic). The coordinator runs in qaechi-stack.
 qaechi-batch==0.2.0
-# TimeDeltaTrigger, for deferrable waiting.
-apache-airflow-providers-standard==1.22.0
+# TimeDeltaTrigger, for deferrable waiting. No version here: Airflow's constraints file (see the
+# Dockerfile) pins the provider release that goes with AIRFLOW_VERSION.
+apache-airflow-providers-standard

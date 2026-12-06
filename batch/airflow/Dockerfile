@@ -8,3 +8,7 @@ COPY requirements.txt /requirements.txt
 # Airflow's constraints keep its own dependencies at the versions it was released with.
 RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" -r /requirements.txt \
       --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+# The SQLite directory, owned by the airflow user: a new named volume takes this ownership.
+USER root
+RUN mkdir -p /opt/airflow/db && chown airflow: /opt/airflow/db
+USER airflow
