@@ -18,6 +18,8 @@ services:
     command: airflow standalone
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # The DAGs import qaechi_batch_operator.py from their own folder.
+      PYTHONPATH: /opt/airflow/dags
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/db/airflow.db
       # The connection the operator uses: the coordinator on the stack's network.
       AIRFLOW_CONN_QAECHI_BATCH: '{"conn_type": "http", "host": "batch", "port": 3200, "password": "${QAECHI_INTERNAL_TOKEN:?the Scale stack token}"}'
