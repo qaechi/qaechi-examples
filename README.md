@@ -25,6 +25,18 @@ languages run it as a service (a container) and call its HTTP API. Both return t
 |---|---|---|
 | Apache Airflow 3 | Starts a **qaechi-batch** run on the qaechi-stack Scale stack, waits without holding a worker slot, fails the task over the run's `failThreshold` | [batch/airflow](batch/airflow) |
 
+### Requests that must not be lost (Enterprise)
+
+Orders, invoices, contracts: the parse request is written in the same database transaction as
+your own row (a transactional outbox), so it commits or rolls back with it. These samples cover
+your side, the tables and the transaction; carrying the requests to the workers is part of an
+[Enterprise setup](https://qaechi.github.io/enterprise/).
+
+| Your app | Library | Sample |
+|---|---|---|
+| Java (Spring Boot) | `io.github.qaechi:qaechi-outbox-spring-boot-starter` ([Maven Central](https://central.sonatype.com/namespace/io.github.qaechi)) | [outbox/java-spring-boot](outbox/java-spring-boot) |
+| Python (psycopg 3) | `qaechi-outbox` ([PyPI](https://pypi.org/project/qaechi-outbox/)) | [outbox/python](outbox/python) |
+
 ## The dependency, by language
 
 | Language | What you declare | Where |
@@ -88,6 +100,7 @@ qaechi-examples/
 ├─ shared/expected/        # expected results, used by every sample's test
 ├─ parser/<lang>-<framework>/
 ├─ batch/airflow/          # Airflow DAGs that run qaechi-batch on the qaechi-stack Scale stack
+├─ outbox/<language>/      # parse requests in your own transaction (Enterprise), with a PostgreSQL to try them
 ├─ security/               # planned: qaechi-security samples
 └─ recipes/                # planned: several modules together
 ```

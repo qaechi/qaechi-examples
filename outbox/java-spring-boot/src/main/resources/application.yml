@@ -1,0 +1,21 @@
+# Local run: the PostgreSQL of outbox/docker-compose.yml. In a real service, your own database.
+spring:
+  application:
+    name: contracts
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5433/contracts}
+    username: ${DATABASE_USER:qaechi}
+    password: ${DATABASE_PASSWORD:outbox-local}
+  kafka:
+    # Only for the result listener (example.results.enabled=true).
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
+
+qaechi:
+  outbox:
+    # Each service its own prefix: the result listener keeps only events for these job IDs.
+    job-id-prefix: qo-contracts-
+
+example:
+  results:
+    # Turn on where a CDC relay, Kafka and the parser workers run (an Enterprise setup).
+    enabled: ${EXAMPLE_RESULTS_ENABLED:false}
