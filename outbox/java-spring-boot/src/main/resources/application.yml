@@ -9,6 +9,11 @@ spring:
   kafka:
     # Only for the result listener (example.results.enabled=true).
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
+    consumer:
+      # A new consumer group starts at the oldest result, not the newest: results published before
+      # the listener first joins (a first deploy, a quick first job) are not skipped. Replays are
+      # harmless: the listener keeps only its own job IDs and updates a row once.
+      auto-offset-reset: earliest
 
 qaechi:
   outbox:

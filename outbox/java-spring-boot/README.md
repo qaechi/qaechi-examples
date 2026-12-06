@@ -94,6 +94,10 @@ public Contract upload(String contractNo, String title, String storagePath) {
 contract by job ID when its result event arrives, so a repeated event changes nothing. It is off
 here (`example.results.enabled=false`) and is turned on where the relay and Kafka run.
 
+Set `spring.kafka.consumer.auto-offset-reset: earliest`: a new consumer group then starts at the
+oldest result, so a result published before the listener first joined (a first deploy, a fast first
+job) is not skipped. Replaying old results is safe for the same reason as above.
+
 ## Run it
 
 ```bash
