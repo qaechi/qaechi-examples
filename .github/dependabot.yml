@@ -7,8 +7,8 @@ updates:
     directories: [/parser/node-express, /parser/typescript-node]
     schedule: { interval: monthly }
   - package-ecosystem: maven
-    directory: /parser/java-spring-boot
+    directories: [/parser/java-spring-boot, /outbox/java-spring-boot]
     schedule: { interval: monthly }
   - package-ecosystem: pip
-    directories: [/parser/python-library, /parser/python-fastapi]
+    directories: [/parser/python-library, /parser/python-fastapi, /outbox/python]
     schedule: { interval: monthly }

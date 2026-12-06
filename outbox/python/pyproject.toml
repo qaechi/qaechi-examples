@@ -1,0 +1,21 @@
+[project]
+name = "qaechi-example-outbox-python"
+version = "0.1.0"
+description = "Request qaechi parse jobs in the same PostgreSQL transaction as your own rows."
+requires-python = ">=3.11"
+dependencies = [
+  # From PyPI: https://pypi.org/project/qaechi-outbox/ (brings qaechi-contracts)
+  "qaechi-outbox>=1.0,<2",
+  # Your driver is yours; the outbox also takes PyMySQL and SQLAlchemy connections.
+  "psycopg[binary]>=3.2,<4",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+
+# One module, not a package: tell setuptools so `pip install -e .` works.
+[tool.setuptools]
+py-modules = ["invoices"]

@@ -25,6 +25,17 @@ TypeScript, Java 애플리케이션에서 사용하는 실행 가능한 샘플 �
 |---|---|---|
 | Apache Airflow 3 | qaechi-stack Scale 스택에서 **qaechi-batch** 실행을 시작하고, 워커 슬롯을 잡지 않고 기다렸다가, 실패 비율이 `failThreshold`를 넘으면 태스크를 실패시킴 | [batch/airflow](batch/airflow) |
 
+### 유실되면 안 되는 요청 (Enterprise)
+
+주문, 청구, 계약처럼 요청이 사라지면 안 되는 업무에서는 파싱 요청을 업무 행과 같은 DB 트랜잭션에 기록합니다(트랜잭셔널 outbox).
+그래서 요청은 업무 데이터와 함께 commit되거나 함께 롤백됩니다. 아래 샘플은 업무 서비스 쪽(테이블과 트랜잭션)을 다룹니다.
+요청을 worker까지 전달하는 구성은 [Enterprise 구축](https://qaechi.github.io/ko/enterprise/)에서 다룹니다.
+
+| 업무 서비스 | 라이브러리 | 샘플 |
+|---|---|---|
+| Java (Spring Boot) | `io.github.qaechi:qaechi-outbox-spring-boot-starter` ([Maven Central](https://central.sonatype.com/namespace/io.github.qaechi)) | [outbox/java-spring-boot](outbox/java-spring-boot) |
+| Python (psycopg 3) | `qaechi-outbox` ([PyPI](https://pypi.org/project/qaechi-outbox/)) | [outbox/python](outbox/python) |
+
 ## 언어별 의존성 선언
 
 | 언어 | 선언하는 것 | 위치 |
@@ -88,6 +99,7 @@ qaechi-examples/
 ├─ shared/expected/        # 기대 결과. 모든 샘플 테스트가 사용
 ├─ parser/<언어>-<프레임워크>/
 ├─ batch/airflow/          # qaechi-stack Scale 스택의 qaechi-batch를 실행하는 Airflow DAG
+├─ outbox/<언어>/          # 업무 트랜잭션 안의 파싱 요청(Enterprise)과 시험용 PostgreSQL
 ├─ security/               # 예정: qaechi-security 샘플
 └─ recipes/                # 예정: 여러 모듈 조합
 ```
