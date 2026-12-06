@@ -20,7 +20,7 @@
   <properties>
     <java.version>21</java.version>
     <!-- The qaechi Java modules this sample is tested against (see versions.env). -->
-    <qaechi.version>1.0.1</qaechi.version>
+    <qaechi.version>1.0.2</qaechi.version>
   </properties>
 
   <dependencyManagement>
