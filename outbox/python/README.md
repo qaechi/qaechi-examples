@@ -25,7 +25,7 @@ your result consumer calls `on_result()`.
 
 ```toml
 dependencies = [
-  "qaechi-outbox>=1.0,<2",
+  "qaechi-outbox>=1.0.2,<2",
   "psycopg[binary]>=3.2,<4",
 ]
 ```
@@ -44,8 +44,9 @@ with conn.transaction():
     conn.execute("UPDATE invoices SET parse_job_id = %s WHERE id = %s", (job_id, invoice_id))
 ```
 
-- Open the connection **without autocommit** (psycopg's default): `add_parse_request` refuses an
-  autocommit connection, because the request must commit with your data.
+- Open the connection **without autocommit** (psycopg's default), or write inside
+  `with conn.transaction():` on an autocommit one (1.0.2 and later). `add_parse_request` refuses a
+  write outside a transaction, because the request must commit with your data.
 - The job ID is made before the commit: keep it with your row.
 - The table: `qaechi.outbox.ddl("postgresql")` gives the `CREATE TABLE` for your migrations
   (`init()` here runs `create_table()` for the demo).

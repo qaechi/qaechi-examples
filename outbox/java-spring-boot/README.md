@@ -5,7 +5,7 @@ both commit, or neither does. A request is never lost between your database and 
 a rolled-back upload leaves no request behind.
 
 Requires Java 21+ and Maven 3.9+, and Docker for the tests. Spring Boot 4.2,
-`io.github.qaechi` 1.0.1 from [Maven Central](https://central.sonatype.com/namespace/io.github.qaechi).
+`io.github.qaechi` 1.0.2 from [Maven Central](https://central.sonatype.com/namespace/io.github.qaechi).
 
 ```text
 POST /contracts ──▶ @Transactional upload
@@ -30,7 +30,7 @@ the same code receives the results.
     <dependency>
       <groupId>io.github.qaechi</groupId>
       <artifactId>qaechi-bom</artifactId>
-      <version>1.0.1</version>
+      <version>1.0.2</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -53,7 +53,7 @@ the same code receives the results.
 Gradle:
 
 ```kotlin
-implementation(platform("io.github.qaechi:qaechi-bom:1.0.1"))
+implementation(platform("io.github.qaechi:qaechi-bom:1.0.2"))
 implementation("io.github.qaechi:qaechi-outbox-spring-boot-starter")
 implementation("org.springframework.boot:spring-boot-starter-kafka")
 ```
@@ -94,9 +94,10 @@ public Contract upload(String contractNo, String title, String storagePath) {
 contract by job ID when its result event arrives, so a repeated event changes nothing. It is off
 here (`example.results.enabled=false`) and is turned on where the relay and Kafka run.
 
-Set `spring.kafka.consumer.auto-offset-reset: earliest`: a new consumer group then starts at the
-oldest result, so a result published before the listener first joined (a first deploy, a fast first
-job) is not skipped. Replaying old results is safe for the same reason as above.
+A new listener group starts at the oldest result (the starter's default since 1.0.2), so a result
+published before the listener first joined (a first deploy, a fast first job) is not skipped.
+Replaying old results is safe for the same reason as above. Your own
+`spring.kafka.consumer.auto-offset-reset` takes precedence.
 
 ## Run it
 

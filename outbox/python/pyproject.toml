@@ -5,7 +5,7 @@ description = "Request qaechi parse jobs in the same PostgreSQL transaction as y
 requires-python = ">=3.11"
 dependencies = [
   # From PyPI: https://pypi.org/project/qaechi-outbox/ (brings qaechi-contracts)
-  "qaechi-outbox>=1.0,<2",
+  "qaechi-outbox>=1.0.2,<2",
   # Your driver is yours; the outbox also takes PyMySQL and SQLAlchemy connections.
   "psycopg[binary]>=3.2,<4",
 ]
