@@ -53,7 +53,9 @@ with conn.transaction():
 ## 3. Receive the result
 
 `on_result(conn, event)` updates the invoice by job ID, only from `requested`, so a repeated event
-changes nothing; events of other services (another job ID prefix) are left alone.
+changes nothing; events of other services (another job ID prefix) are left alone. Start your
+consumer group at the oldest offset (`auto.offset.reset=earliest`), so results published before it
+first joined are not skipped; replaying them is safe for the same reason.
 
 ## Run it
 
