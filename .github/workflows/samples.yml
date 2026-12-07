@@ -240,14 +240,14 @@ jobs:
         run: |
           id="airflow-crawl-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           $AIRFLOW run --rm airflow airflow dags test qaechi_site_crawl -c "{\"run_id\": \"$id\"}" 2>&1 | tee /tmp/crawl.log
-          # Four pages and the linked CSV; the noindex draft and the robots.txt-disallowed page left out.
-          grep -q "run $id: {'succeeded': 5}" /tmp/crawl.log
+          # Four pages, the linked CSV and HWPX file; the noindex draft and the robots.txt-disallowed page left out.
+          grep -q "run $id: {'succeeded': 6}" /tmp/crawl.log
       - name: Crawl again, nothing changed, nothing parsed
         run: |
           id="airflow-crawl-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-2"
           $AIRFLOW run --rm airflow airflow dags test qaechi_site_crawl -c "{\"run_id\": \"$id\"}" 2>&1 | tee /tmp/crawl-2.log
-          grep -q "'notModified': 6" /tmp/crawl-2.log
-          grep -q "run $id: {'skipped': 5}" /tmp/crawl-2.log
+          grep -q "'notModified': 7" /tmp/crawl-2.log
+          grep -q "run $id: {'skipped': 6}" /tmp/crawl-2.log
       - name: Coordinator logs
         if: failure()
         working-directory: stack

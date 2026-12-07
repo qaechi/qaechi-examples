@@ -45,7 +45,7 @@ Airflow task ──POST /runs {manifest, spec, runId}──▶ qaechi-batch coor
    [`../../versions.env`](../../versions.env) (`QAECHI_STACK_REF`):
 
    ```bash
-   git clone --branch 2026.12.3 https://github.com/qaechi/qaechi-stack
+   git clone --branch 2026.12.4 https://github.com/qaechi/qaechi-stack
    cd qaechi-stack && cp .env.example .env    # set the passwords and QAECHI_INTERNAL_TOKEN
    docker compose --env-file versions.env --env-file .env -f stacks/scale/docker-compose.yml up -d --build --wait
    ```
@@ -106,9 +106,9 @@ Try it on qaechi-stack's sample site, a small static site on the stack's network
      airflow dags trigger qaechi_site_crawl
    ```
 
-   The first run parses four pages and the linked CSV; the `noindex` draft and the page robots.txt
-   disallows are left out. Trigger it again and the crawl gets 304 for every document, and the run
-   skips all five.
+   The first run parses four pages, the linked CSV and the linked HWPX (Hancom Office) file; the
+   `noindex` draft and the page robots.txt disallows are left out. Trigger it again and the crawl
+   gets 304 for every document, and the run skips all six.
 
 For your own site, put a spec next to the DAG and pass its path as `spec`. Before crawling a
 site, check that you may: its terms of use, robots.txt, copyright and the personal data the pages
@@ -122,8 +122,8 @@ the `lake` profile (`s3://qaechi-docs/manifests/2019.jsonl`, or a folder ending 
 
 ## Use it in your Airflow
 
-1. Add `qaechi-batch==0.4.0` to your image (`requirements.txt`). It is the client only:
-   `httpx`, `pydantic` and `pyyaml`. For the crawl DAG use `qaechi-batch[crawl,s3]==0.4.0`.
+1. Add `qaechi-batch==0.5.0` to your image (`requirements.txt`). It is the client only:
+   `httpx`, `pydantic` and `pyyaml`. For the crawl DAG use `qaechi-batch[crawl,s3]==0.5.0`.
 2. Copy `dags/qaechi_batch_operator.py` next to your DAGs.
 3. Add a connection `qaechi_batch` with the coordinator URL and its token as the password:
 
