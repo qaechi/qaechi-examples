@@ -23,7 +23,7 @@ TypeScript, Java 애플리케이션에서 사용하는 실행 가능한 샘플 �
 
 | 스케줄러 | 하는 일 | 샘플 |
 |---|---|---|
-| Apache Airflow 3 | qaechi-stack Scale 스택에서 **qaechi-batch** 실행을 시작하고, 워커 슬롯을 잡지 않고 기다렸다가, 실패 비율이 `failThreshold`를 넘으면 태스크를 실패시킴 | [batch/airflow](batch/airflow) |
+| Apache Airflow 3 | qaechi-stack Scale 스택에서 **qaechi-batch** 실행을 시작하고, 워커 슬롯을 잡지 않고 기다렸다가, 실패 비율이 `failThreshold`를 넘으면 태스크를 실패시킴. 사이트를 먼저 크롤링해 바뀐 페이지만 처리하는 DAG 포함 | [batch/airflow](batch/airflow) |
 
 ### 유실되면 안 되는 요청 (Enterprise)
 
