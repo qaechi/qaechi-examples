@@ -157,6 +157,9 @@ jobs:
     env:
       NIGHTLY: ${{ github.event_name == 'schedule' }}
       QAECHI_INTERNAL_TOKEN: ci-token
+      # The stack's object store (lake profile), for the crawl DAG.
+      S3_ACCESS_KEY: ci
+      S3_SECRET_KEY: ci-${{ github.run_id }}
       AIRFLOW: docker compose --env-file versions.env -f batch/airflow/docker-compose.yml
     steps:
       - uses: actions/checkout@v7
@@ -176,20 +179,23 @@ jobs:
         run: |
           stack=$(grep '^QAECHI_BATCH_VERSION=' stack/versions.env | cut -d= -f2)
           ours=$(grep '^QAECHI_BATCH_VERSION=' versions.env | cut -d= -f2)
-          req=$(sed -n 's/^qaechi-batch==//p' batch/airflow/requirements.txt)
+          req=$(sed -n 's/^qaechi-batch\(\[[a-z0-9,]*\]\)\{0,1\}==//p' batch/airflow/requirements.txt)
           echo "qaechi-stack: $stack, versions.env: $ours, requirements.txt: $req"
           [ "$ours" = "$req" ]
           if [ "$stack" != "$ours" ]; then
             # Nightly runs qaechi-stack main, which may already run a newer coordinator.
             if [ "$NIGHTLY" = "true" ]; then echo "::warning::qaechi-stack main runs qaechi-batch $stack"; else exit 1; fi
           fi
-      - name: Start the qaechi-stack Scale stack
+      - name: Start the qaechi-stack Scale stack (lake and sample-site profiles)
         working-directory: stack
         run: |
           {
             echo "QAECHI_INTERNAL_TOKEN=$QAECHI_INTERNAL_TOKEN"
             echo "GRAFANA_ADMIN_PASSWORD=ci-$RANDOM$RANDOM"
             echo "POSTGRES_PASSWORD=ci-$RANDOM$RANDOM"
+            echo "COMPOSE_PROFILES=lake,sample-site"
+            echo "S3_ACCESS_KEY=$S3_ACCESS_KEY"
+            echo "S3_SECRET_KEY=$S3_SECRET_KEY"
           } > .env
           docker compose --env-file versions.env --env-file .env -f stacks/scale/docker-compose.yml up -d --build --wait
       - name: Build Airflow and check that the DAGs load
@@ -220,6 +226,28 @@ jobs:
           fi
           cat /tmp/fail.log
           grep -q "completed_with_failures" /tmp/fail.log
+      - name: Read sources from the object store
+        working-directory: stack
+        run: |
+          # The crawl DAG saves pages to s3://qaechi-docs; the workers and coordinator read there.
+          {
+            echo "QAECHI_SOURCE_S3=s3://qaechi-docs"
+            echo "QAECHI_S3_ENDPOINT_URL=http://seaweedfs:8333"
+            echo "QAECHI_BATCH_SOURCE_ROOT=s3://qaechi-docs"
+          } >> .env
+          docker compose --env-file versions.env --env-file .env -f stacks/scale/docker-compose.yml up -d --wait
+      - name: Crawl the sample site and parse it
+        run: |
+          id="airflow-crawl-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          $AIRFLOW run --rm airflow airflow dags test qaechi_site_crawl -c "{\"run_id\": \"$id\"}" 2>&1 | tee /tmp/crawl.log
+          # Four pages and the linked CSV; the noindex draft and the robots.txt-disallowed page left out.
+          grep -q "run $id: {'succeeded': 5}" /tmp/crawl.log
+      - name: Crawl again, nothing changed, nothing parsed
+        run: |
+          id="airflow-crawl-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-2"
+          $AIRFLOW run --rm airflow airflow dags test qaechi_site_crawl -c "{\"run_id\": \"$id\"}" 2>&1 | tee /tmp/crawl-2.log
+          grep -q "'notModified': 6" /tmp/crawl-2.log
+          grep -q "run $id: {'skipped': 5}" /tmp/crawl-2.log
       - name: Coordinator logs
         if: failure()
         working-directory: stack

@@ -1,5 +1,6 @@
-# The qaechi-batch client only (BatchClient: httpx and pydantic). The coordinator runs in qaechi-stack.
-qaechi-batch==0.2.0
+# The qaechi-batch client (BatchClient: httpx and pydantic), plus the crawler (`crawl`: sitemaps)
+# and S3 (`s3`: boto3) for the crawl DAG. The coordinator runs in qaechi-stack.
+qaechi-batch[crawl,s3]==0.4.0
 # TimeDeltaTrigger, for deferrable waiting. No version here: Airflow's constraints file (see the
 # Dockerfile) pins the provider release that goes with AIRFLOW_VERSION.
 apache-airflow-providers-standard

@@ -23,7 +23,7 @@ languages run it as a service (a container) and call its HTTP API. Both return t
 
 | Your scheduler | What it does | Sample |
 |---|---|---|
-| Apache Airflow 3 | Starts a **qaechi-batch** run on the qaechi-stack Scale stack, waits without holding a worker slot, fails the task over the run's `failThreshold` | [batch/airflow](batch/airflow) |
+| Apache Airflow 3 | Starts a **qaechi-batch** run on the qaechi-stack Scale stack, waits without holding a worker slot, fails the task over the run's `failThreshold`; crawls a site first and parses only changed pages | [batch/airflow](batch/airflow) |
 
 ### Requests that must not be lost (Enterprise)
 
