@@ -45,7 +45,7 @@ Airflow 태스크 ──POST /runs {manifest, spec, runId}──▶ qaechi-batch
    [`../../versions.env`](../../versions.env)의 릴리스(`QAECHI_STACK_REF`)를 쓰세요.
 
    ```bash
-   git clone --branch 2026.12.3 https://github.com/qaechi/qaechi-stack
+   git clone --branch 2026.12.4 https://github.com/qaechi/qaechi-stack
    cd qaechi-stack && cp .env.example .env    # 비밀번호와 QAECHI_INTERNAL_TOKEN 설정
    docker compose --env-file versions.env --env-file .env -f stacks/scale/docker-compose.yml up -d --build --wait
    ```
@@ -103,8 +103,8 @@ parse_pages ──POST /runs {manifest, incremental}──▶ 코디네이터 �
      airflow dags trigger qaechi_site_crawl
    ```
 
-   첫 실행은 페이지 4개와 링크된 CSV를 처리합니다. `noindex` 초안과 robots.txt가 막은 페이지는 빠집니다.
-   다시 트리거하면 모든 문서가 304로 응답되어 실행이 5개를 모두 건너뜁니다.
+   첫 실행은 페이지 4개와 링크된 CSV, 한글(HWPX) 파일을 처리합니다. `noindex` 초안과 robots.txt가 막은
+   페이지는 빠집니다. 다시 트리거하면 모든 문서가 304로 응답되어 실행이 6개를 모두 건너뜁니다.
 
 내 사이트는 DAG 옆에 설정 파일을 두고 그 경로를 `spec`으로 넘깁니다. 크롤링하기 전에 이용 약관, robots.txt,
 저작권, 페이지에 담긴 개인정보를 확인하세요([qaechi-batch: Web pages](https://github.com/qaechi/qaechi-batch#web-pages)).
@@ -116,8 +116,8 @@ URI(`s3://qaechi-docs/manifests/2019.jsonl`, 또는 `/`로 끝나는 폴더)를 
 
 ## 내 Airflow에서 쓰기
 
-1. 이미지(`requirements.txt`)에 `qaechi-batch==0.4.0`을 추가합니다. 클라이언트만 설치되며
-   의존성은 `httpx`, `pydantic`, `pyyaml`입니다. 크롤링 DAG에는 `qaechi-batch[crawl,s3]==0.4.0`을 씁니다.
+1. 이미지(`requirements.txt`)에 `qaechi-batch==0.5.0`을 추가합니다. 클라이언트만 설치되며
+   의존성은 `httpx`, `pydantic`, `pyyaml`입니다. 크롤링 DAG에는 `qaechi-batch[crawl,s3]==0.5.0`을 씁니다.
 2. `dags/qaechi_batch_operator.py`를 DAG 옆에 복사합니다.
 3. 코디네이터 URL과 토큰(비밀번호 칸)으로 `qaechi_batch` connection을 만듭니다.
 
