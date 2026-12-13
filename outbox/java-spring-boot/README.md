@@ -5,7 +5,7 @@ both commit, or neither does. A request is never lost between your database and 
 a rolled-back upload leaves no request behind.
 
 Requires Java 21+ and Maven 3.9+, and Docker for the tests. Spring Boot 4.2,
-`io.github.qaechi` 1.0.2 from [Maven Central](https://central.sonatype.com/namespace/io.github.qaechi).
+`io.github.qaechi` 1.2.0 from [Maven Central](https://central.sonatype.com/namespace/io.github.qaechi).
 
 ```text
 POST /contracts ──▶ @Transactional upload
@@ -30,7 +30,7 @@ the same code receives the results.
     <dependency>
       <groupId>io.github.qaechi</groupId>
       <artifactId>qaechi-bom</artifactId>
-      <version>1.0.2</version>
+      <version>1.2.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -53,7 +53,7 @@ the same code receives the results.
 Gradle:
 
 ```kotlin
-implementation(platform("io.github.qaechi:qaechi-bom:1.0.2"))
+implementation(platform("io.github.qaechi:qaechi-bom:1.2.0"))
 implementation("io.github.qaechi:qaechi-outbox-spring-boot-starter")
 implementation("org.springframework.boot:spring-boot-starter-kafka")
 ```
