@@ -45,7 +45,7 @@ Airflow 태스크 ──POST /runs {manifest, spec, runId}──▶ qaechi-batch
    [`../../versions.env`](../../versions.env)의 릴리스(`QAECHI_STACK_REF`)를 쓰세요.
 
    ```bash
-   git clone --branch 2026.12.6 https://github.com/qaechi/qaechi-stack
+   git clone --branch 2026.12.7 https://github.com/qaechi/qaechi-stack
    cd qaechi-stack && cp .env.example .env    # 비밀번호와 QAECHI_INTERNAL_TOKEN 설정
    docker compose --env-file versions.env --env-file .env -f stacks/scale/docker-compose.yml up -d --build --wait
    ```
@@ -118,8 +118,8 @@ URI(`s3://qaechi-docs/manifests/2019.jsonl`, 또는 `/`로 끝나는 폴더)를 
 
 ## 내 Airflow에서 쓰기
 
-1. 이미지(`requirements.txt`)에 `qaechi-batch==0.6.0`을 추가합니다. 클라이언트만 설치되며
-   의존성은 `httpx`, `pydantic`, `pyyaml`입니다. 크롤링 DAG에는 `qaechi-batch[crawl,s3]==0.6.0`을 씁니다.
+1. 이미지(`requirements.txt`)에 `qaechi-batch==0.6.1`을 추가합니다. 클라이언트만 설치되며
+   의존성은 `httpx`, `pydantic`, `pyyaml`입니다. 크롤링 DAG에는 `qaechi-batch[crawl,s3]==0.6.1`을 씁니다.
 2. `dags/qaechi_batch_operator.py`를 DAG 옆에 복사합니다.
 3. 코디네이터 URL과 토큰(비밀번호 칸)으로 `qaechi_batch` connection을 만듭니다.
 

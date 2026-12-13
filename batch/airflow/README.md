@@ -45,7 +45,7 @@ Airflow task ──POST /runs {manifest, spec, runId}──▶ qaechi-batch coor
    [`../../versions.env`](../../versions.env) (`QAECHI_STACK_REF`):
 
    ```bash
-   git clone --branch 2026.12.6 https://github.com/qaechi/qaechi-stack
+   git clone --branch 2026.12.7 https://github.com/qaechi/qaechi-stack
    cd qaechi-stack && cp .env.example .env    # set the passwords and QAECHI_INTERNAL_TOKEN
    docker compose --env-file versions.env --env-file .env -f stacks/scale/docker-compose.yml up -d --build --wait
    ```
@@ -124,8 +124,8 @@ the `lake` profile (`s3://qaechi-docs/manifests/2019.jsonl`, or a folder ending 
 
 ## Use it in your Airflow
 
-1. Add `qaechi-batch==0.6.0` to your image (`requirements.txt`). It is the client only:
-   `httpx`, `pydantic` and `pyyaml`. For the crawl DAG use `qaechi-batch[crawl,s3]==0.6.0`.
+1. Add `qaechi-batch==0.6.1` to your image (`requirements.txt`). It is the client only:
+   `httpx`, `pydantic` and `pyyaml`. For the crawl DAG use `qaechi-batch[crawl,s3]==0.6.1`.
 2. Copy `dags/qaechi_batch_operator.py` next to your DAGs.
 3. Add a connection `qaechi_batch` with the coordinator URL and its token as the password:
 
