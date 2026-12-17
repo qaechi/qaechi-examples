@@ -42,7 +42,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sample: [python-library, python-fastapi]
+        sample: [python-library, python-fastapi, python-masking]
+        include:
+          - extras: parse
+          - sample: python-masking
+            extras: llm,security
     defaults:
       run:
         working-directory: parser/${{ matrix.sample }}
@@ -53,7 +57,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[test]"
       - name: Use the qaechi-parser version under test (from PyPI)
-        run: pip install "qaechi-parser[parse]==${{ needs.versions.outputs.version }}"
+        run: pip install "qaechi-parser[${{ matrix.extras }}]==${{ needs.versions.outputs.version }}"
       - run: pytest -q
 
   service:

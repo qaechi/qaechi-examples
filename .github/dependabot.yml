@@ -10,5 +10,5 @@ updates:
     directories: [/parser/java-spring-boot, /outbox/java-spring-boot]
     schedule: { interval: monthly }
   - package-ecosystem: pip
-    directories: [/parser/python-library, /parser/python-fastapi, /outbox/python]
+    directories: [/parser/python-library, /parser/python-fastapi, /parser/python-masking, /outbox/python]
     schedule: { interval: monthly }
