@@ -45,7 +45,7 @@ Airflow task ──POST /runs {manifest, spec, runId}──▶ qaechi-batch coor
    [`../../versions.env`](../../versions.env) (`QAECHI_STACK_REF`):
 
    ```bash
-   git clone --branch 2026.12.9 https://github.com/qaechi/qaechi-stack
+   git clone --branch 2026.12.12 https://github.com/qaechi/qaechi-stack
    cd qaechi-stack && cp .env.example .env    # set the passwords and QAECHI_INTERNAL_TOKEN
    docker compose --env-file versions.env --env-file .env -f stacks/scale/docker-compose.yml up -d --build --wait
    ```

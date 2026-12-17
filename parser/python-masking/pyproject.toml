@@ -1,0 +1,20 @@
+[project]
+name = "qaechi-example-python-masking"
+version = "0.1.0"
+description = "Extract fields with a model while the ID numbers stay out of what it reads."
+requires-python = ">=3.11"
+dependencies = [
+  # From PyPI: https://pypi.org/project/qaechi-parser/
+  # `llm` calls the model, `security` finds the ID numbers (qaechi-security).
+  "qaechi-parser[llm,security]>=2.15,<3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+
+# Two modules, not a package: tell setuptools so `pip install -e .` works.
+[tool.setuptools]
+py-modules = ["main", "fake_model"]
