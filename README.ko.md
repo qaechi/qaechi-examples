@@ -12,7 +12,7 @@ TypeScript, Java 애플리케이션에서 사용하는 실행 가능한 샘플 �
 |---|---|---|
 | Python 스크립트, 노트북, 배치 작업 | **라이브러리**, 프로세스 안에서 직접 호출 | [parser/python-library](parser/python-library) |
 | Python 웹 API (FastAPI) | **라이브러리**, 파일 업로드 처리 포함 | [parser/python-fastapi](parser/python-fastapi) |
-| Python, 주민등록번호 같은 번호를 읽히면 안 되는 클라우드 모델 | **라이브러리**, 모델 호출 전에 번호를 표시로 바꿈 | [parser/python-masking](parser/python-masking) |
+| Python, 주민등록번호 같은 번호를 읽히면 안 되는 클라우드 모델 | **라이브러리**, 모델 호출 전에 번호를 표시로 바꾸고 저장하는 인용에서는 가림 | [parser/python-masking](parser/python-masking) |
 | Node.js, JavaScript (Express) | **서비스** + HTTP 클라이언트(`fetch`) | [parser/node-express](parser/node-express) |
 | TypeScript (모든 Node 백엔드) | **서비스** + 타입이 있는 클라이언트 | [parser/typescript-node](parser/typescript-node) |
 | Java (Spring Boot) | **서비스** + `RestClient` | [parser/java-spring-boot](parser/java-spring-boot) |

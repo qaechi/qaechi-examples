@@ -1,7 +1,7 @@
 # Python: 주민등록번호 같은 번호를 모델에 보내지 않기
 
 모델로 계약서의 값을 뽑되, 모델은 사업자등록번호 대신 `[BRN#1]`을 읽습니다. qaechi-parser가
-결과에 번호를 되돌려 넣고, 근거 인용문은 평소처럼 원문과 대조합니다. qaechi-parser 2.15.0 이상이
+결과에 번호를 되돌려 넣고, 근거 인용문은 평소처럼 원문과 대조합니다. qaechi-parser 2.16.0 이상이
 필요합니다.
 
 [English](README.md)
@@ -12,7 +12,7 @@
 # pyproject.toml
 [project]
 dependencies = [
-  "qaechi-parser[llm,security]>=2.15,<3",
+  "qaechi-parser[llm,security]>=2.16,<3",
 ]
 ```
 
@@ -48,8 +48,8 @@ result.fields["business_no"].value   # "123-45-67891"
 result.notes                         # ["masked for the model: 1 rrn, 1 brn, 1 account ..."]
 ```
 
-모델이 표시를 바꾸거나 없는 표시를 지어내면 그 값은 `null`이 되고 메모가 남습니다. 결과,
-캐시, 데이터베이스에는 실제 번호가 저장됩니다.
+모델이 표시를 바꾸거나 없는 표시를 지어내면 그 값은 `null`이 되고 메모가 남습니다. 4단계처럼
+가리지 않으면 결과, 캐시, 데이터베이스에는 실제 번호가 저장됩니다.
 
 ## 3. 예제 실행
 
@@ -73,3 +73,17 @@ pytest
 참고합니다.
 
 LangSmith 추적을 켜면 실제 번호를 포함한 파이프라인 상태 전체가 기록됩니다.
+
+## 4. 저장하는 결과에서도 빼기
+
+`QAECHI_MASK_OUTPUT`을 설정하면 결과를 캐시와 저장소에 넣기 전에 인용문 속 번호를 가립니다. 인용 대조는
+가리기 전의 인용문으로 이미 끝났으므로 `quoteCheck`와 판정의 뜻은 그대로입니다. 값은 호출한 코드가 요청한
+것이라 그대로 둡니다. 값까지 가리려면 필드에 `"sensitive": true`를 붙입니다.
+
+```bash
+python main.py --mask-output     # QAECHI_MASK_OUTPUT=default로 실행
+```
+
+출력은 [README.md](README.md#4-leave-them-out-of-the-stored-result)와 같습니다. 인용문이
+`사업자등록번호: 123-45-*****`처럼 저장됩니다. [test_main.py](test_main.py)에는 `sensitive` 필드 예도 있습니다.
+그 값은 `110-***-******`로 저장됩니다. 설정을 켜기 전에 저장한 결과에는 번호가 남아 있습니다.
