@@ -12,7 +12,7 @@ the document and the fields.
 |---|---|---|
 | Python script, notebook, batch job | **Library**, in-process | [parser/python-library](parser/python-library) |
 | Python web API (FastAPI) | **Library**, in-process, with uploads | [parser/python-fastapi](parser/python-fastapi) |
-| Python, with a cloud model that must not read ID numbers | **Library**, in-process, numbers replaced before the model call | [parser/python-masking](parser/python-masking) |
+| Python, with a cloud model that must not read ID numbers | **Library**, in-process, numbers replaced before the model call and covered in stored quotes | [parser/python-masking](parser/python-masking) |
 | Node.js, JavaScript (Express) | **Service** + HTTP client (`fetch`) | [parser/node-express](parser/node-express) |
 | TypeScript (any Node back end) | **Service** + typed client | [parser/typescript-node](parser/typescript-node) |
 | Java (Spring Boot) | **Service** + `RestClient` | [parser/java-spring-boot](parser/java-spring-boot) |

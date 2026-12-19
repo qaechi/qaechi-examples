@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = [
   # From PyPI: https://pypi.org/project/qaechi-parser/
   # `llm` calls the model, `security` finds the ID numbers (qaechi-security).
-  "qaechi-parser[llm,security]>=2.15,<3",
+  "qaechi-parser[llm,security]>=2.16,<3",
 ]
 
 [project.optional-dependencies]

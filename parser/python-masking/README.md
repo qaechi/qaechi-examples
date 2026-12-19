@@ -2,7 +2,7 @@
 
 Extract fields from a contract with a model, while the model reads `[BRN#1]` instead of the
 business registration number. qaechi-parser puts the numbers back in the result and checks each
-quote against the page as usual. Needs qaechi-parser 2.15.0 or later.
+quote against the page as usual. Needs qaechi-parser 2.16.0 or later.
 
 [한국어](README.ko.md)
 
@@ -12,7 +12,7 @@ quote against the page as usual. Needs qaechi-parser 2.15.0 or later.
 # pyproject.toml
 [project]
 dependencies = [
-  "qaechi-parser[llm,security]>=2.15,<3",
+  "qaechi-parser[llm,security]>=2.16,<3",
 ]
 ```
 
@@ -51,7 +51,7 @@ result.notes                         # ["masked for the model: 1 rrn, 1 brn, 1 a
 ```
 
 When the model changes a mark or makes one up, that value is `null` with a note. The result, the
-cache and the database hold the real numbers.
+cache and the database hold the real numbers unless you cover them as in step 4.
 
 ## 3. Run this sample
 
@@ -69,7 +69,7 @@ pytest
 Expected output:
 
 ```text
-qaechi-parser 2.15.0
+qaechi-parser 2.16.0
 --- the document as the model read it ---
 [doc: contract | p.1]
 공급계약서
@@ -86,6 +86,7 @@ route=llm grade=yes
   account      110-123-456789   "입금계좌번호: 110-123-456789"
   amount       132000000        "계약금액 132,000,000원"
   note: masked for the model: 1 rrn, 1 brn, 1 account (QAECHI_MASK_FOR_MODEL=always); the numbers were put back afterwards
+  security: {'hiddenTextPages': [], 'instructionPages': [], 'maskedForModel': {'rrn': 1, 'brn': 1, 'account': 1}, 'maskedInOutput': {}}
 ```
 
 The account number in the first line has no label, and it is covered too: qaechi-parser reads the
@@ -96,3 +97,24 @@ sample then uses `external`. See
 [Choosing an LLM](https://qaechi.github.io/qaechi-parser/latest/models/).
 
 LangSmith tracing, when you turn it on, records the whole pipeline state, real numbers included.
+
+## 4. Leave them out of the stored result
+
+`QAECHI_MASK_OUTPUT` covers the numbers in quotes before the result is cached and stored. The quote
+check has already run on the full quote, so `quoteCheck` and the grade mean the same. Values stay,
+since your code asked for them; mark a field `"sensitive": true` to cover its value as well.
+
+```bash
+python main.py --mask-output     # sets QAECHI_MASK_OUTPUT=default
+```
+
+```text
+  business_no  123-45-67891     "사업자등록번호: 123-45-*****" (masked)
+  account      110-123-456789   "입금계좌번호: 110-***-******" (masked)
+  amount       132000000        "계약금액 132,000,000원"
+  ...
+  note: masked in the stored result: 1 brn, 1 account; the quote check ran before
+```
+
+[test_main.py](test_main.py) also shows a `sensitive` field: its value is stored as `110-***-******`.
+Results stored before you turn this on keep their numbers.
