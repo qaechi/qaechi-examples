@@ -69,7 +69,7 @@ pytest
 Expected output:
 
 ```text
-qaechi-parser 2.16.0
+qaechi-parser 2.16.4
 --- the document as the model read it ---
 [doc: contract | p.1]
 공급계약서
